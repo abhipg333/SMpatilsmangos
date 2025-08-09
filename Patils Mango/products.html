@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Products - Mango Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding-bottom: 70px;
+      background-color: #fff8e1;
+    }
+
+    h2 {
+      text-align: center;
+      padding: 15px;
+      margin: 0;
+      background-color: #ffcc80;
+    }
+
+    .products {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .product {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      margin: 10px;
+      width: 280px;
+      padding: 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .product img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .product h3 {
+      margin: 10px 0 5px;
+    }
+
+    .product p {
+      margin: 5px 0;
+    }
+
+    .product input {
+      width: 60px;
+      padding: 6px;
+      margin-right: 10px;
+      border-radius: 6px;
+      border: 1px solid #aaa;
+    }
+
+    .product button {
+      padding: 6px 12px;
+      background-color: #ffa500;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .cart-btn {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background-color: #ff9800;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+    }
+
+    @media (max-width: 600px) {
+      .product {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Select Your Products</h2>
+
+  <div class="products" id="productList">
+    <!-- Products added by JS -->
+  </div>
+
+  <button class="cart-btn" onclick="goToCart()">Go to Cart 🛒</button>
+
+  <script>
+    const products = [
+      { id: 1, name: " Alphonso", price: 120, image: "Alphonso.jpg" },
+      { id: 2, name: " Dasheri", price: 100, image: "Dasheri.jpg" },
+      { id: 3, name: " Langra", price: 90, image: "Langra.jpg" },
+      { id: 4, name: " Kesar", price: 110, image: "Kesar.jpg" },
+      { id: 5, name: "totapuri ", price: 95, image: "totapuri.jpg" },
+    ];
+
+    const cart = [];
+
+    function renderProducts() {
+      const list = document.getElementById("productList");
+      list.innerHTML = "";
+      products.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `
+          <img src="${p.image}" alt="${p.name}" />
+          <h3>${p.name}</h3>
+          <p>₹${p.price} per kg</p>
+          <input type="number" id="qty-${p.id}" min="1" placeholder="Kg" />
+          <button onclick="addToCart(${p.id})">Add to Cart</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function addToCart(id) {
+      const qtyInput = document.getElementById(`qty-${id}`);
+      const qty = parseFloat(qtyInput.value);
+      if (isNaN(qty) || qty <= 0) {
+        alert("Please enter a valid quantity in kg.");
+        return;
+      }
+
+      const product = products.find(p => p.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        cart.push({ ...product, qty });
+      }
+
+      qtyInput.value = "";
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert(`${product.name} added to cart.`);
+    }
+
+    function goToCart() {
+      window.location.href = "cart.html";
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>

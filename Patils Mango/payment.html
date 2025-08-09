@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payment - Mango Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #fff3e0;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .payment-option {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .payment-option:hover {
+      border-color: #ffa500;
+    }
+
+    .upi-details {
+      margin-top: 10px;
+      padding-left: 25px;
+      display: none; /* hidden by default */
+    }
+
+    .upi-details img {
+      width: 200px;
+      margin-top: 10px;
+      border-radius: 10px;
+    }
+
+    input[type="radio"] {
+      margin-right: 10px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 30px;
+      padding: 14px;
+      font-size: 16px;
+      background-color: #ffa500;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #ff8c00;
+    }
+
+    @media (max-width: 600px) {
+      .upi-details img {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Select Payment Method</h2>
+
+  <form id="paymentForm" onsubmit="savePayment(event)">
+    <div class="payment-option">
+      <label>
+        <input type="radio" name="payment" value="UPI" required onclick="toggleQR(true)" />
+        UPI
+      </label>
+      <div class="upi-details" id="upiSection">
+        <p><strong>Scan to Pay</strong></p>
+        <img src="qr.jpg" alt="UPI QR Code" />
+        <p>or use UPI ID: <strong>abhiabhilashpg9-1@oksbi</strong></p>
+      </div>
+    </div>
+
+    <div class="payment-option">
+      <label>
+        <input type="radio" name="payment" value="Card" onclick="toggleQR(false)" />
+        Credit/Debit Card
+      </label>
+    </div>
+
+    <div class="payment-option">
+      <label>
+        <input type="radio" name="payment" value="Cash on Delivery" onclick="toggleQR(false)" />
+        Cash on Delivery
+      </label>
+    </div>
+
+    <button type="submit">Confirm Payment</button>
+  </form>
+
+  <script>
+    function toggleQR(show) {
+      document.getElementById("upiSection").style.display = show ? "block" : "none";
+    }
+
+    function savePayment(e) {
+      e.preventDefault();
+      const form = document.getElementById("paymentForm");
+      const selected = form.payment.value;
+
+      if (!selected) {
+        alert("Please select a payment method.");
+        return;
+      }
+
+      localStorage.setItem("payment", selected);
+      window.location.href = "confirm.html";
+    }
+  </script>
+</body>
+</html>

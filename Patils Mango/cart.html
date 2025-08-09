@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cart - Mango Store</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background-color: #fffde7;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .cart-item {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background-color: white;
+    }
+
+    .cart-item h4 {
+      margin: 0 0 5px;
+    }
+
+    .cart-item p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .total {
+      font-size: 18px;
+      font-weight: bold;
+      text-align: right;
+      margin-top: 15px;
+      margin-bottom: 30px;
+    }
+
+    form {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    input, textarea {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      background-color: #ffa500;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #ff8c00;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Your Cart</h2>
+  <div id="cartItems"></div>
+  <div class="total" id="totalPrice">Total: ₹0</div>
+
+  <form onsubmit="saveBuyerInfo(event)">
+    <h3>Buyer Information</h3>
+    <input type="text" id="name" placeholder="Full Name" required />
+    <input type="tel" id="phone" placeholder="Phone Number" pattern="[0-9]{10}" required />
+    <textarea id="address" placeholder="Address" required></textarea>
+    <input type="text" id="pincode" placeholder="Pincode" required />
+    <button type="submit">Confirm & Proceed to Payment</button>
+  </form>
+
+  <script>
+    // Get cart from localStorage
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function displayCart() {
+      const cartItemsDiv = document.getElementById("cartItems");
+      const totalDiv = document.getElementById("totalPrice");
+      let total = 0;
+
+      if (cart.length === 0) {
+        cartItemsDiv.innerHTML = "<p>Your cart is empty.</p>";
+        totalDiv.style.display = "none";
+        return;
+      }
+
+      cartItemsDiv.innerHTML = "";
+      cart.forEach(item => {
+        if (item.qty > 0) {
+          const subtotal = item.qty * item.price;
+          total += subtotal;
+
+          const itemDiv = document.createElement("div");
+          itemDiv.className = "cart-item";
+          itemDiv.innerHTML = `
+            <h4>${item.name}</h4>
+            <p>Qty: ${item.qty} kg</p>
+            <p>Price: ₹${item.price} × ${item.qty} = ₹${subtotal.toFixed(2)}</p>
+          `;
+          cartItemsDiv.appendChild(itemDiv);
+        }
+      });
+
+      totalDiv.innerText = `Total: ₹${total.toFixed(2)}`;
+    }
+
+    function saveBuyerInfo(e) {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const pincode = document.getElementById("pincode").value.trim();
+
+      if (!name || !phone || !address || !pincode) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      if (!/^\d{10}$/.test(phone)) {
+        alert("Please enter a valid 10-digit phone number.");
+        return;
+      }
+
+      const buyer = { name, phone, address, pincode };
+      localStorage.setItem("buyer", JSON.stringify(buyer));
+      window.location.href = "payment.html";
+    }
+
+    displayCart();
+  </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order Confirmed - Mango Store</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #fefae0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .box {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      text-align: center;
+      animation: fadeIn 1s ease-in-out;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .tick {
+      font-size: 60px;
+      color: green;
+      animation: pop 0.6s ease;
+    }
+
+    h2 {
+      margin: 10px 0;
+      font-size: 24px;
+    }
+
+    .tracking, .order-info {
+      margin-top: 10px;
+      font-size: 16px;
+      color: #444;
+      text-align: left;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 25px;
+      background-color: #ffa500;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      animation: slideUp 0.7s ease;
+    }
+
+    button:hover {
+      background-color: #ff8c00;
+    }
+
+    .confetti {
+      font-size: 40px;
+      animation: confettiRain 1s ease infinite;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes confettiRain {
+      0% { transform: translateY(-10px); opacity: 1; }
+      100% { transform: translateY(10px); opacity: 0.5; }
+    }
+
+    @media (max-width: 600px) {
+      .box {
+        width: 95%;
+      }
+    }
+  </style>
+</head>
+<body onload="showOrderDetails(); playSuccessSound()">
+
+  <div class="confetti">🎉 🎊 🎉</div>
+
+  <div class="box">
+    <div class="tick">✔️</div>
+    <h2>Order Confirmed!</h2>
+    <p>Thank you for shopping with us.</p>
+
+    <div class="order-info" id="orderInfo"></div>
+
+    <div class="tracking">
+      <p><strong>Tracking ID:</strong> <span id="trackingId"></span></p>
+    </div>
+
+    <button onclick="goHome()">Shop More</button>
+  </div>
+
+  <audio id="successAudio" src="success.mp3" preload="auto"></audio>
+
+  <script>
+    function playSuccessSound() {
+      const audio = document.getElementById("successAudio");
+      audio.play().catch(err => {
+        console.log("Autoplay blocked:", err);
+      });
+    }
+
+    function showOrderDetails() {
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const buyer = JSON.parse(localStorage.getItem("buyer")) || {};
+      const payment = localStorage.getItem("payment") || "N/A";
+      const trackingId = 'MANGO' + Math.floor(Math.random() * 1000000);
+      document.getElementById("trackingId").innerText = trackingId;
+
+      const filteredCart = cart.filter(item => item.qty > 0);
+      let total = 0;
+      let html = `
+        <p><strong>Name:</strong> ${buyer.name || 'N/A'}</p>
+        <p><strong>Phone:</strong> ${buyer.phone || 'N/A'}</p>
+        <p><strong>Address:</strong> ${buyer.address || 'N/A'}</p>
+        <p><strong>Pincode:</strong> ${buyer.pincode || 'N/A'}</p>
+        <p><strong>Payment:</strong> ${payment}</p>
+        <hr/>
+        <p><strong>Products:</strong></p>
+      `;
+
+      filteredCart.forEach(item => {
+        const subTotal = item.qty * item.price;
+        total += subTotal;
+        html += `<p>${item.name} - ${item.qty}kg × ₹${item.price} = ₹${subTotal}</p>`;
+      });
+
+      html += `<hr/><p><strong>Total: ₹${total}</strong></p>`;
+      document.getElementById("orderInfo").innerHTML = html;
+
+      const order = {
+        buyer,
+        cart: filteredCart,
+        payment,
+        trackingId,
+        total,
+        date: new Date().toLocaleString()
+      };
+
+      // ✅ Save order to localStorage
+      if (filteredCart.length > 0) {
+        const allOrders = JSON.parse(localStorage.getItem("orders")) || [];
+        allOrders.push(order);
+        localStorage.setItem("orders", JSON.stringify(allOrders));
+      }
+
+      // ✅ Clear data after order saved
+      localStorage.removeItem("cart");
+      localStorage.removeItem("buyer");
+      localStorage.removeItem("payment");
+    }
+
+    function goHome() {
+      window.location.href = "products.html";
+    }
+  </script>
+</body>
+</html>

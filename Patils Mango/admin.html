@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin - Orders</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f8ff;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    #totalIncome {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: bold;
+      color: green;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #ffa500;
+      color: white;
+    }
+
+    td button {
+      margin-bottom: 5px;
+      width: 100%;
+      padding: 5px;
+    }
+
+    #downloadBtn {
+      display: block;
+      margin: 10px auto 20px;
+      padding: 10px 20px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    @media (max-width: 600px) {
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+
+      th {
+        position: sticky;
+        top: 0;
+      }
+
+      td {
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h2>Admin - Orders</h2>
+  <div id="totalIncome"></div>
+  <button id="downloadBtn" onclick="downloadExcel()">📥 Download Excel</button>
+
+  <table id="ordersTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Address</th>
+        <th>Pincode</th>
+        <th>Payment</th>
+        <th>Products</th>
+        <th>Total (₹)</th>
+        <th>Date</th>
+        <th>Tracking ID</th>
+        <th>Status / Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Orders will be inserted here -->
+    </tbody>
+  </table>
+
+  <script>
+    let allOrders = JSON.parse(localStorage.getItem("orders")) || [];
+
+    function renderTable() {
+      const tbody = document.querySelector("#ordersTable tbody");
+      tbody.innerHTML = "";
+
+      let totalIncome = 0;
+
+      allOrders.forEach((order, index) => {
+        const tr = document.createElement("tr");
+
+        const productDetails = order.cart.map(item =>
+          `${item.name} - ${item.qty}kg × ₹${item.price} = ₹${item.qty * item.price}`
+        ).join("<br>");
+
+        if (!order.delivered) totalIncome += order.total;
+
+        tr.innerHTML = `
+          <td>${order.buyer.name || "N/A"}</td>
+          <td>${order.buyer.phone || "N/A"}</td>
+          <td>${order.buyer.address || "N/A"}</td>
+          <td>${order.buyer.pincode || "N/A"}</td>
+          <td>${order.payment}</td>
+          <td>${productDetails}</td>
+          <td>₹${order.total}</td>
+          <td>${order.date}</td>
+          <td>${order.trackingId}</td>
+          <td>
+            <button onclick="toggleDelivery(${index})">
+              ${order.delivered ? "✅ Delivered" : "❌ Pending"}
+            </button>
+            <button onclick="deleteOrder(${index})" style="background:#dc3545;color:white;">
+              🗑️ Delete
+            </button>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("totalIncome").textContent = `Total Income (Pending): ₹${totalIncome}`;
+    }
+
+    function toggleDelivery(index) {
+      allOrders[index].delivered = !allOrders[index].delivered;
+      saveAndRender();
+    }
+
+    function deleteOrder(index) {
+      if (confirm("Are you sure you want to delete this order?")) {
+        allOrders.splice(index, 1);
+        saveAndRender();
+      }
+    }
+
+    function saveAndRender() {
+      localStorage.setItem("orders", JSON.stringify(allOrders));
+      renderTable();
+    }
+
+    function downloadExcel() {
+      const wb = XLSX.utils.book_new();
+      const ws_data = [
+        ["Name", "Phone", "Address", "Pincode", "Payment", "Products", "Total", "Date", "Tracking ID", "Status"]
+      ];
+
+      allOrders.forEach(order => {
+        const productDetails = order.cart.map(item =>
+          `${item.name} - ${item.qty}kg × ₹${item.price} = ₹${item.qty * item.price}`
+        ).join(" | ");
+
+        ws_data.push([
+          order.buyer.name || "N/A",
+          order.buyer.phone || "N/A",
+          order.buyer.address || "N/A",
+          order.buyer.pincode || "N/A",
+          order.payment,
+          productDetails,
+          `₹${order.total}`,
+          order.date,
+          order.trackingId,
+          order.delivered ? "Delivered" : "Pending"
+        ]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      XLSX.utils.book_append_sheet(wb, ws, "Orders");
+      XLSX.writeFile(wb, "All_Orders.xlsx");
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
